@@ -9,10 +9,10 @@ Sdílené postupy pro GitHub Actions, které používám při údržbě svých w
 <!-- sites -->
 | Projekt | Astro v main | Poslední běh | Stav |
 |---|---|---|---|
-| Hesla | 7.5.3 | — | Čeká na první sběr |
-| Platby | 7.5.4 | — | Čeká na první sběr |
-| Blog Živé tabule | 7.5.3 | — | Čeká na první sběr |
-| Tipy Živé tabule | 7.5.3 | — | Čeká na první sběr |
+| Hesla | 7.5.3 | [30. 12. 2026 11:02](https://github.com/vmanena/hesla/actions/runs/52726773885) | 🟢 Kontrola proběhla |
+| Platby | 7.5.4 | [30. 12. 2026 11:02](https://github.com/vmanena/platby/actions/runs/52726760201) | 🟢 Kontrola proběhla |
+| Blog Živé tabule | 7.5.3 | [30. 12. 2026 11:02](https://github.com/vmanena/zivatabule-blog/actions/runs/52726762680) | 🟢 Kontrola proběhla |
+| Tipy Živé tabule | 7.5.3 | [30. 12. 2026 11:02](https://github.com/vmanena/zivatabule-tipy/actions/runs/52726769731) | 🟢 Kontrola proběhla |
 | První mobil | — | — | 🔒 Čeká na přístup |
 <!-- endsites -->
 
