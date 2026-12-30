@@ -16,11 +16,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/astro_report.py
+      - name: Načíst verze, kontroly a návrhy aktualizací
+        run: python3 scripts/astro_report.py
         env:
           GH_TOKEN: ${{ github.token }}
           MOBILE_TOKEN: ${{ secrets.PRVNIMOBIL_READ_TOKEN }}
-      - run: |
+      - name: Uložit přehled a ověřit dostupnost dat
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add README.md LOG.md
