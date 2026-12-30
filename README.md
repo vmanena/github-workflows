@@ -2,6 +2,24 @@
 
 Sdílené postupy pro GitHub Actions, které používám při údržbě svých webů. Společnou logiku upravuji na jednom místě. V každém projektu si vybírám, kterou verzi použiju a kdy se má spouštět.
 
+## Přehled webů
+
+[Historie aktualizací](LOG.md) · [Spustit nebo zkontrolovat sběr dat](https://github.com/vmanena/github-workflows/actions/workflows/astro-report.yml)
+
+<!-- sites -->
+| Projekt | Astro v main | Poslední běh | Stav |
+|---|---|---|---|
+| Hesla | 7.5.3 | — | Čeká na první sběr |
+| Platby | 7.5.4 | — | Čeká na první sběr |
+| Blog Živé tabule | 7.5.3 | — | Čeká na první sběr |
+| Tipy Živé tabule | 7.5.3 | — | Čeká na první sběr |
+| První mobil | — | — | 🔒 Čeká na přístup |
+<!-- endsites -->
+
+Přehled se obnovuje denně v 08:15 UTC. Časy v tabulce odpovídají Praze. Verze pochází z package-lock.json, případně z package.json. Stav ukazuje poslední dokončenou kontrolu nebo otevřený návrh. U soukromého projektu se nezveřejňují interní odkazy ani výpisy chyb.
+
+Pro První mobil používá sběr tajný údaj `PRVNIMOBIL_READ_TOKEN` v tomto repozitáři. Stačí fine-grained token omezený na jediný projekt s oprávněním číst Actions, Contents a Pull requests.
+
 ## Automatické aktualizace Astra
 
 [Astro patch](.github/workflows/astro-shared.yml) kontroluje návrhy aktualizací od Dependabotu. Automaticky může sloučit jen opravu v rámci stejné vedlejší verze, například přechod z 7.5.3 na 7.5.4. Přechod na 7.6.0 nebo 8.0.0 nechávám na ruční kontrolu.
