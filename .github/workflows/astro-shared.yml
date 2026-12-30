@@ -2,6 +2,8 @@ name: Astro patch
 on:
   workflow_call:
     outputs:
+      commit:
+        value: ${{ jobs.merge.outputs.commit }}
       merged:
         value: ${{ jobs.merge.outputs.merged }}
     inputs:
@@ -58,7 +60,26 @@ jobs:
           set -euo pipefail
           repo="repos/$GITHUB_REPOSITORY"
           current() {
-            gh api "$repo/pulls/$PR" | jq -er --arg r "$GITHUB_REPOSITORY" --arg b "$BASE" '
+            if [[ "$GITHUB_REPOSITORY" != vmanena/prvnimobil ]]; then
+            for attempt in {1..30}; do
+              checks=$(gh api "$repo/commits/$HEAD/check-runs?per_page=100&filter=latest")
+              state=$(jq -r --arg sha "$HEAD" '
+                [.check_runs[] | select(.head_sha==$sha and .app.slug=="cloudflare-workers-and-pages" and (.name|test("pages";"i")))] |
+                if length==0 then "missing"
+                elif any(.[]; .status=="completed" and .conclusion!="success") then "failed"
+                elif all(.[]; .status=="completed" and .conclusion=="success") then "success"
+                else "pending" end' <<< "$checks")
+              echo "Cloudflare Pages: $state"
+              [[ "$state" != failed ]] || exit 1
+              if [[ "$state" == success ]]; then break; fi
+              sleep 20
+            done
+            if [[ "$state" != success ]]; then
+              echo "::error::Chybí úspěšný preview build Cloudflare Pages pro $HEAD. Zkontrolujte nastavení větví pro preview."
+              exit 1
+            fi
+          fi
+          gh api "$repo/pulls/$PR" | jq -er --arg r "$GITHUB_REPOSITORY" --arg b "$BASE" '
               select(.state=="open" and (.draft|not) and .user.login=="dependabot[bot]" and
                 .base.ref=="main" and .base.sha==$b and .head.repo.full_name==$r and
                 (.head.ref|startswith("dependabot/npm_and_yarn/"))) | .head.sha'
@@ -149,6 +170,7 @@ jobs:
           grep -qi '<h1' /tmp/dom
   merge:
     outputs:
+      commit: ${{ steps.apply.outputs.commit }}
       merged: ${{ steps.apply.outputs.merged }}
     needs: [inspect, sync, test]
     if: inputs.publish && needs.test.outputs.ready == 'true' && github.ref == 'refs/heads/main'
@@ -168,7 +190,8 @@ jobs:
           gh api "$repo/commits/$HEAD/check-runs?per_page=100" | jq -e '.total_count<=100 and all(.check_runs[]; .conclusion=="success" or .conclusion=="skipped" or .conclusion=="neutral")'
           gh api "$repo/commits/$HEAD/status" | jq -e '.total_count==0 or .state=="success"'
           gh api "$repo/pulls/$PR/reviews?per_page=100" | jq -e 'length<100 and all(.[]; .state!="CHANGES_REQUESTED")'
-          gh api -X PUT "$repo/pulls/$PR/merge" -f sha="$HEAD" -f merge_method=merge | jq -e .merged
+          commit=$(gh api -X PUT "$repo/pulls/$PR/merge" -f sha="$HEAD" -f merge_method=merge | jq -er 'select(.merged==true) | .sha')
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
           echo "merged=true" >> "$GITHUB_OUTPUT"
   verify:
     needs: merge
@@ -178,7 +201,19 @@ jobs:
     steps:
       - env:
           URL: ${{ inputs.url }}
+          COMMIT: ${{ needs.merge.outputs.commit }}
         run: |
-          sleep 120
-          curl -fsSL --retry 4 --max-time 30 "$URL" -o /tmp/live
-          grep -qi '<h1' /tmp/live
+          set -euo pipefail
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          expected=$(printf %s "$COMMIT" | sha256sum | cut -d' ' -f1)
+          for attempt in {1..40}; do
+            if live=$(curl -fsSL --max-time 12 -H 'Cache-Control: no-cache' "${URL}build-id.txt?v=$expected-$attempt") &&
+               [[ "$live" == "$expected" ]] &&
+               curl -fsSL --max-time 12 "$URL" -o /tmp/live && grep -qi '<h1' /tmp/live; then
+              echo "Nasazení ověřeno."
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Na webu se nepodařilo ověřit očekávanou verzi."
+          exit 1
