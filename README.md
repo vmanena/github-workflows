@@ -25,7 +25,7 @@ Pro První mobil používá sběr tajný údaj `PRVNIMOBIL_READ_TOKEN` v tomto r
 [Astro patch](.github/workflows/astro-shared.yml) kontroluje návrhy aktualizací od Dependabotu. Automaticky může sloučit jen opravu v rámci stejné vedlejší verze, například přechod z 7.5.3 na 7.5.4. Přechod na 7.6.0 nebo 8.0.0 nechávám na ruční kontrolu.
 
 1. Dependabot každý týden vyhledá aktualizace. Jednotlivé weby denně kontrolují otevřené pull requesty.
-2. Workflow vybere návrh aktualizace Astra od Dependabotu. Změny se musí omezit na `package.json` a případně `package-lock.json`. Větev musí obsahovat aktuální stav `main`.
+2. Workflow vybere návrh aktualizace Astra od Dependabotu. Změny se musí omezit na `package.json` a případně `package-lock.json`. Pokud větev zaostává za `main`, workflow ji před testy aktualizuje a ověří oba rodiče nového commitu. Při konfliktu se zastaví. Ve zkušebním režimu spojí změny pouze v dočasné pracovní kopii.
 3. V prostředí s oprávněním pouze ke čtení nainstaluje závislosti, sestaví web a v Chromu ověří titulek a hlavní nadpis úvodní stránky.
 4. Od vydání opravy musí uplynout alespoň 48 hodin. Před sloučením workflow znovu ověří stav návrhu, výsledky kontrol a to, že se testovaný kód nezměnil.
 5. Po sloučení se spustí obvyklé nasazení webu. Po dvou minutách se kontroluje dostupnost úvodní stránky a přítomnost hlavního nadpisu. Tato kontrola sama o sobě nepotvrzuje, že už je dostupná nová verze.
