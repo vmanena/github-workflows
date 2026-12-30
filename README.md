@@ -28,7 +28,8 @@ Pro První mobil používá sběr tajný údaj `PRVNIMOBIL_READ_TOKEN` v tomto r
 2. Workflow vybere návrh aktualizace Astra od Dependabotu. Změny se musí omezit na `package.json` a případně `package-lock.json`. Pokud větev zaostává za `main`, workflow ji před testy aktualizuje a ověří oba rodiče nového commitu. Při konfliktu se zastaví. Ve zkušebním režimu spojí změny pouze v dočasné pracovní kopii.
 3. V prostředí s oprávněním pouze ke čtení nainstaluje závislosti, sestaví web a v Chromu ověří titulek a hlavní nadpis úvodní stránky.
 4. Od vydání opravy musí uplynout alespoň 48 hodin. Před sloučením workflow znovu ověří stav návrhu, výsledky kontrol a to, že se testovaný kód nezměnil.
-5. Po sloučení se spustí obvyklé nasazení webu. Po dvou minutách se kontroluje dostupnost úvodní stránky a přítomnost hlavního nadpisu. Tato kontrola sama o sobě nepotvrzuje, že už je dostupná nová verze.
+5. U čtyř webů napojených na Git čeká workflow až deset minut na úspěšnou kontrolu Cloudflare Pages pro přesný commit návrhu. V Cloudflare Pages musí být povolené náhledy větví Dependabotu. Chybějící, přeskočená nebo neúspěšná kontrola automatické sloučení zastaví. První mobil sestavuje GitHub a publikuje přes Wrangler.
+6. Po sloučení workflow porovná obsah souboru `/build-id.txt` s otiskem SHA-256 identifikátoru sloučeného commitu a zkontroluje hlavní nadpis úvodní stránky. Pokud se nasazení nepotvrdí, běh skončí chybou. Ke zpětnému vrácení změn nedojde automaticky.
 
 ## Kde workflow používám
 
