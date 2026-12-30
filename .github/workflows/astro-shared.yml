@@ -38,8 +38,51 @@ jobs:
             echo "base=$main" >> "$GITHUB_OUTPUT"
             break
           done
-  test:
+  sync:
     needs: inspect
+    if: needs.inspect.outputs.pr != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {contents: write, pull-requests: write}
+    outputs:
+      sha: ${{ steps.refresh.outputs.sha }}
+    steps:
+      - id: refresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.inspect.outputs.pr }}
+          OLD: ${{ needs.inspect.outputs.sha }}
+          BASE: ${{ needs.inspect.outputs.base }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          current() {
+            gh api "$repo/pulls/$PR" | jq -er --arg r "$GITHUB_REPOSITORY" --arg b "$BASE" '
+              select(.state=="open" and (.draft|not) and .user.login=="dependabot[bot]" and
+                .base.ref=="main" and .base.sha==$b and .head.repo.full_name==$r and
+                (.head.ref|startswith("dependabot/npm_and_yarn/"))) | .head.sha'
+          }
+          test "$(current)" = "$OLD"
+          behind=$(gh api "$repo/compare/$BASE...$OLD" --jq .behind_by)
+          if [[ "$behind" == 0 || "$PUBLISH" != true ]]; then
+            echo "sha=$OLD" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh api -X PUT "$repo/pulls/$PR/update-branch" -f expected_head_sha="$OLD"
+          for attempt in {1..20}; do
+            sleep 4
+            updated=$(current)
+            if [[ "$updated" != "$OLD" ]]; then
+              gh api "$repo/commits/$updated" | jq -e --arg b "$BASE" --arg h "$OLD" '([.parents[].sha]|sort)==([$h,$b]|sort)'
+              echo "sha=$updated" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "::error::GitHub dosud nepotvrdil aktualizaci větve."
+          exit 1
+  test:
+    needs: [inspect, sync]
     if: needs.inspect.outputs.pr != ''
     permissions: {contents: read}
     runs-on: ubuntu-latest
@@ -49,7 +92,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.inspect.outputs.sha }}
+          ref: ${{ needs.sync.outputs.sha }}
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-node@v4
@@ -59,7 +102,10 @@ jobs:
         env:
           BASE: ${{ needs.inspect.outputs.base }}
         run: |
-          git merge-base --is-ancestor "$BASE" HEAD
+          if ! git merge-base --is-ancestor "$BASE" HEAD; then
+            test "${{ inputs.publish }}" = false
+            git -c user.name=CI -c user.email=ci@localhost merge --no-edit "$BASE"
+          fi
           if git diff --name-only "$BASE" HEAD | grep -qvEx 'package(-lock)?\.json'; then exit 1; fi
           node <<'JS'
           const fs=require('fs'), assert=require('assert/strict')
@@ -104,7 +150,7 @@ jobs:
   merge:
     outputs:
       merged: ${{ steps.apply.outputs.merged }}
-    needs: [inspect, test]
+    needs: [inspect, sync, test]
     if: inputs.publish && needs.test.outputs.ready == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions: {contents: write, pull-requests: write, checks: read, statuses: read}
@@ -113,7 +159,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ needs.inspect.outputs.pr }}
-          HEAD: ${{ needs.inspect.outputs.sha }}
+          HEAD: ${{ needs.sync.outputs.sha }}
           BASE: ${{ needs.inspect.outputs.base }}
         run: |
           set -eu
