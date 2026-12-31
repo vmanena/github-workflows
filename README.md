@@ -9,11 +9,11 @@ Sdílené postupy pro GitHub Actions, které používám při údržbě svých w
 <!-- sites -->
 | Projekt | Astro v main | Poslední běh | Stav |
 |---|---|---|---|
-| Hesla | 7.5.3 | [30. 12. 2026 11:02](https://github.com/vmanena/hesla/actions/runs/52726773885) | 🟢 Kontrola proběhla |
-| Platby | 7.5.4 | [30. 12. 2026 11:02](https://github.com/vmanena/platby/actions/runs/52726760201) | 🟢 Kontrola proběhla |
-| Blog Živé tabule | 7.5.3 | [30. 12. 2026 11:02](https://github.com/vmanena/zivatabule-blog/actions/runs/52726762680) | 🟢 Kontrola proběhla |
-| Tipy Živé tabule | 7.5.3 | [30. 12. 2026 11:02](https://github.com/vmanena/zivatabule-tipy/actions/runs/52726769731) | 🟢 Kontrola proběhla |
-| První mobil | 7.5.2 | 30. 12. 2026 11:02 | 🟡 Čeká na sloučení |
+| Hesla | 7.5.3 | [31. 12. 2026 15:24](https://github.com/vmanena/hesla/actions/runs/52981208682) | 🟢 Kontrola proběhla |
+| Platby | 7.5.4 | [31. 12. 2026 15:44](https://github.com/vmanena/platby/actions/runs/52984106600) | 🟢 Kontrola proběhla |
+| Blog Živé tabule | 7.5.3 | [31. 12. 2026 15:47](https://github.com/vmanena/zivatabule-blog/actions/runs/52984631927) | 🟢 Kontrola proběhla |
+| Tipy Živé tabule | 7.5.3 | [31. 12. 2026 15:51](https://github.com/vmanena/zivatabule-tipy/actions/runs/52985169007) | 🟢 Kontrola proběhla |
+| První mobil | 7.5.3 | 31. 12. 2026 15:54 | 🟢 Kontrola proběhla |
 <!-- endsites -->
 
 Přehled se obnovuje denně v 08:15 UTC. Časy v tabulce odpovídají Praze. Verze pochází z package-lock.json, případně z package.json. Stav ukazuje poslední dokončenou kontrolu nebo otevřený návrh. U soukromého projektu se nezveřejňují interní odkazy ani výpisy chyb.

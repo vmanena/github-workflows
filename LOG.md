@@ -4,6 +4,7 @@
 
 | Datum | Projekt | Astro | Výsledek | Detail |
 |---|---|---|---|---|
+| 30. 12. 2026 11:22 | První mobil | 7.5.2 → 7.5.3 | ✅ Sloučeno | — <!-- prvnimobil-6merged --> |
 | 30. 12. 2026 11:14 | První mobil | 7.5.2 → 7.5.3 | 🟡 Čeká na sloučení | — <!-- prvnimobil-6open --> |
 | 30. 12. 2026 10:24 | První mobil | — | ❌ Kontrola nedokončena | — <!-- prvnimobil-run52720721431 --> |
 | 29. 12. 2026 13:18 | Hesla | 7.5.2 → 7.5.3 | ✅ Sloučeno | [#4](https://github.com/vmanena/hesla/pull/4) <!-- hesla-4merged --> |
